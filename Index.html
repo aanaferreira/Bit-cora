@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitácora · tu trabajo, contado con naturalidad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDF0F2; --panel:#FFFFFF; --ink:#17212B; --muted:#5B6975; --line:#D3DAE0;
+  --accent:#0E6F68; --on-accent:#FFFFFF; --mark:#F4D84A; --on-mark:#17212B;
+  --danger:#B3261E; --ok:#1B7A3E; --r:6px;
+  --head:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;
+  --body:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#11171C; --panel:#182027; --ink:#E6ECF1; --muted:#93A1AE; --line:#2A343D;
+    --accent:#4DC2B7; --on-accent:#07201D; --mark:#E3C73E; --danger:#F2877F; --ok:#6CCB8B}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body)}
+h1,h2,h3,h4,h5{font-family:var(--head);line-height:1.2;margin:0 0 .5em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+
+.top{max-width:920px;margin:0 auto;padding:28px 20px 0}
+.brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.brand h1{font-size:2rem;margin:0;letter-spacing:-.02em}
+.brand p{margin:0;color:var(--muted)}
+nav{display:flex;gap:4px;margin-top:18px;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{background:none;border:0;padding:10px 14px;cursor:pointer;color:var(--muted);font-weight:500;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+nav button:hover{color:var(--ink)}
+main{max-width:920px;margin:0 auto;padding:24px 20px 80px}
+
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);padding:9px 14px;border-radius:var(--r);cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--danger)}
+.btn.small{padding:5px 10px;font-size:.875rem}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}
+label{display:block;font-weight:500;margin-bottom:4px;font-size:.9rem}
+input[type=text],input[type=password],input[type=date],input[type=search],select,textarea{
+  width:100%;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:9px 11px}
+textarea{resize:vertical;min-height:44px}
+.field{margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+
+/* Hablar */
+.chat{min-height:46vh;display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+.empty{padding:28px 4px;max-width:60ch}
+.empty h2{font-size:1.6rem}
+.empty p{color:var(--muted)}
+.empty q{display:block;margin-top:12px;padding-left:14px;border-left:3px solid var(--mark);color:var(--ink)}
+.msg{max-width:min(640px,92%);padding:11px 14px;border-radius:var(--r);white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:var(--ink);color:var(--bg)}
+.msg.bot{align-self:flex-start;background:var(--panel);border:1px solid var(--line)}
+.msg.pending .txt{color:var(--muted)}
+.chip{display:block;margin-top:10px;padding:8px 10px;border-left:3px solid var(--accent);background:var(--bg);font-size:.9rem;white-space:normal}
+.chip button{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;text-decoration:underline;font-weight:500}
+.composer{position:sticky;bottom:12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px;display:flex;gap:8px;align-items:flex-end;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+.composer textarea{border:0;padding:8px;min-height:44px;max-height:200px;background:transparent}
+.composer textarea:focus{outline:none}
+.icon-btn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);cursor:pointer;display:grid;place-items:center}
+.icon-btn svg{width:20px;height:20px}
+.icon-btn.live{background:var(--mark);color:var(--on-mark);border-color:var(--mark);animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--mark) 60%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+@media (prefers-reduced-motion:reduce){.icon-btn.live{animation:none}}
+.hint{font-size:.85rem;color:var(--muted);margin:8px 2px 0}
+
+/* Diario */
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.tools input{flex:1;min-width:180px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.tag{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:3px 11px;font-size:.85rem;cursor:pointer}
+.tag[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dayblock{display:grid;grid-template-columns:96px 1fr;gap:18px;margin-bottom:26px}
+.day{position:sticky;top:8px;align-self:start;line-height:1.2}
+.day strong{display:block;font-family:var(--head);font-size:2rem}
+.day span{display:block;color:var(--muted);font-size:.85rem}
+.entry{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:10px}
+.entry h3{font-size:1.1rem;margin-bottom:6px}
+.entry p{margin:0 0 8px}
+.entry ul{margin:0 0 8px;padding-left:20px}
+.entry .outcome{border-left:3px solid var(--accent);padding-left:10px;margin:8px 0}
+.entry .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.entry .meta .tag{cursor:default;font-size:.78rem;padding:1px 9px}
+.entry details{margin-top:8px;color:var(--muted);font-size:.9rem}
+.entry details pre{white-space:pre-wrap;font:inherit;margin:6px 0 0}
+.entry .acts{margin-left:auto;display:flex;gap:6px}
+@media (max-width:640px){.dayblock{grid-template-columns:1fr;gap:8px}.day{position:static;display:flex;gap:8px;align-items:baseline}.day strong{font-size:1.4rem}}
+
+/* Informe / Test */
+.panel-head{margin-bottom:18px}
+.panel-head p{color:var(--muted);margin:0;max-width:62ch}
+.out{margin-top:20px}
+.doc{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:28px;max-width:78ch}
+.doc h2{font-size:1.5rem}.doc h3{font-size:1.2rem;margin-top:1.4em}.doc h4{font-size:1.05rem;margin-top:1.2em}
+.doc ul,.doc ol{padding-left:22px}
+.doc hr{border:0;border-top:1px solid var(--line);margin:1.4em 0}
+.doc code{background:var(--bg);padding:1px 5px;border-radius:4px}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.q h3{font-size:1.05rem}
+.q .src{font-size:.82rem;color:var(--muted);margin-bottom:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border-radius:var(--r);cursor:pointer}
+.opt:hover{background:var(--bg)}
+.opt input{margin-top:5px}
+.q.right{border-left:4px solid var(--ok)}
+.q.wrong{border-left:4px solid var(--danger)}
+.q.half{border-left:4px solid var(--mark)}
+.opt.is-right{background:color-mix(in srgb,var(--ok) 16%,transparent)}
+.opt.is-wrong{background:color-mix(in srgb,var(--danger) 16%,transparent)}
+.fb{margin-top:10px;font-size:.92rem;padding:8px 10px;background:var(--bg);border-radius:var(--r)}
+.score{display:flex;align-items:baseline;gap:12px;margin:18px 0}
+.score strong{font-family:var(--head);font-size:2.6rem}
+.hist{margin-top:28px}
+.hist li{margin-bottom:4px}
+.warn{background:color-mix(in srgb,var(--mark) 22%,var(--panel));border:1px solid var(--mark);border-radius:var(--r);padding:12px 14px;margin-bottom:16px}
+
+dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink);padding:22px;width:min(560px,94vw)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog menu{display:flex;gap:10px;justify-content:flex-end;margin:18px 0 0;padding:0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:var(--r);max-width:90vw;z-index:50}
+
+@media print{
+  body{background:#fff;color:#000}
+  .top,.no-print,#toast{display:none!important}
+  main{padding:0;max-width:none}
+  .tab{display:none!important}
+  #tab-informe{display:block!important}
+  #tab-informe .panel-head,#tab-informe .ctrl{display:none!important}
+  .doc{border:0;padding:0;max-width:none;background:#fff}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <h1>Bitácora</h1>
+    <p>Cuenta tu trabajo como se lo contarías a un compañero. Ella lo ordena.</p>
+  </div>
+  <nav role="tablist" aria-label="Secciones">
+    <button role="tab" data-tab="hablar">Hablar</button>
+    <button role="tab" data-tab="diario">Diario</button>
+    <button role="tab" data-tab="informe">Informe</button>
+    <button role="tab" data-tab="test">Test</button>
+    <button role="tab" data-tab="ajustes">Ajustes</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- HABLAR -->
+<section class="tab" id="tab-hablar">
+  <div class="chat" id="chat" aria-live="polite">
+    <div class="empty" id="empty">
+      <h2>¿Qué has hecho hoy?</h2>
+      <p>Escribe o dicta con el micrófono, sin formato ni orden. Cada mensaje se guarda en tu diario con título, resumen y etiquetas, y te preguntaré lo que falte.</p>
+      <q>Hoy he cerrado la migración de la base de datos de clientes. Me ha llevado tres horas porque había duplicados, y al final quedaron 12.400 registros limpios.</q>
+    </div>
+  </div>
+  <div class="composer">
+    <button class="icon-btn" id="mic" aria-label="Dictar con el micrófono" aria-pressed="false" title="Dictar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </button>
+    <textarea id="msg" rows="1" placeholder="Cuéntame qué has hecho…" aria-label="Tu mensaje"></textarea>
+    <button class="btn primary" id="send">Guardar</button>
+  </div>
+  <p class="hint" id="hint"></p>
+</section>
+
+<!-- DIARIO -->
+<section class="tab" id="tab-diario" hidden>
+  <div class="panel-head row" style="justify-content:space-between">
+    <div><h2>Diario</h2><p id="diaryCount"></p></div>
+    <button class="btn primary" id="newEntry">Añadir entrada</button>
+  </div>
+  <div class="tools">
+    <input type="search" id="search" placeholder="Buscar en tu diario" aria-label="Buscar en tu diario">
+  </div>
+  <div class="tags" id="tagList"></div>
+  <div id="diary"></div>
+</section>
+
+<!-- INFORME -->
+<section class="tab" id="tab-informe" hidden>
+  <div class="panel-head">
+    <h2>Informe</h2>
+    <p>Convierte tu diario en un informe listo para enseñar. Solo usa lo que has contado: no inventa datos.</p>
+  </div>
+  <div class="card ctrl">
+    <div class="grid">
+      <div class="field"><label for="rRangeSel">Periodo</label><div id="rRange"></div></div>
+      <div class="field"><label for="rAud">Para quién es</label>
+        <select id="rAud">
+          <option value="mi jefe o jefa">Mi jefe o jefa</option>
+          <option value="un cliente">Un cliente</option>
+          <option value="mi propio registro personal">Mi registro personal</option>
+          <option value="un portfolio o currículum">Portfolio o currículum</option>
+        </select></div>
+      <div class="field"><label for="rFmt">Formato</label>
+        <select id="rFmt">
+          <option value="resumen ejecutivo breve, con logros, resultados y próximos pasos">Resumen ejecutivo</option>
+          <option value="informe detallado, ordenado por temas y con una cronología por fechas">Informe detallado</option>
+        </select></div>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="genReport">Generar informe</button>
+      <span class="muted" id="rCount"></span>
+    </div>
+  </div>
+  <div class="out" id="reportOut" hidden>
+    <div class="row no-print" style="margin-bottom:12px">
+      <button class="btn small" id="copyReport">Copiar</button>
+      <button class="btn small" id="dlReport">Descargar .md</button>
+      <button class="btn small" id="printReport">Imprimir o guardar PDF</button>
+    </div>
+    <article class="doc" id="reportDoc"></article>
+  </div>
+</section>
+
+<!-- TEST -->
+<section class="tab" id="tab-test" hidden>
+  <div class="panel-head">
+    <h2>Test</h2>
+    <p>Pon a prueba lo que hiciste. Las preguntas salen de tus propias entradas, así que sirven para repasar o para demostrar que dominas tu trabajo.</p>
+  </div>
+  <div class="card" id="testSetup">
+    <div class="grid">
+      <div class="field"><label for="tRangeSel">Periodo</label><div id="tRange"></div></div>
+      <div class="field"><label for="tN">Preguntas</label>
+        <select id="tN"><option>5</option><option selected>8</option><option>12</option><option>20</option></select></div>
+      <div class="field"><label for="tType">Tipo</label>
+        <select id="tType">
+          <option value="mix">Mezcla</option>
+          <option value="mc">Opción múltiple</option>
+          <option value="open">Respuesta abierta</option>
+        </select></div>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="genTest">Crear test</button>
+      <span class="muted" id="tCount"></span>
+    </div>
+  </div>
+  <div id="quiz" class="out"></div>
+  <div class="hist" id="testHist"></div>
+</section>
+
+<!-- AJUSTES -->
+<section class="tab" id="tab-ajustes" hidden>
+  <div class="panel-head"><h2>Ajustes</h2></div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="field">
+      <label for="apiKey">Clave de la API de Anthropic</label>
+      <input type="password" id="apiKey" autocomplete="off" placeholder="sk-ant-…">
+      <p class="hint">Se guarda solo en este navegador y se envía únicamente a api.anthropic.com. Sin clave, la app guarda tus notas tal cual pero no las ordena ni genera tests.</p>
+    </div>
+    <div class="grid">
+      <div class="field"><label for="model">Modelo</label><input type="text" id="model"></div>
+      <div class="field"><label for="lang">Idioma del dictado</label>
+        <select id="lang">
+          <option value="es-ES">Español (España)</option>
+          <option value="es-MX">Español (México)</option>
+          <option value="es-AR">Español (Argentina)</option>
+          <option value="es-CO">Español (Colombia)</option>
+          <option value="en-US">English (US)</option>
+          <option value="ca-ES">Català</option>
+          <option value="eu-ES">Euskara</option>
+          <option value="gl-ES">Galego</option>
+        </select></div>
+    </div>
+    <label class="row" style="font-weight:400"><input type="checkbox" id="speak"> Leer en voz alta las respuestas</label>
+  </div>
+  <div class="card">
+    <h3>Tus datos</h3>
+    <p class="muted">Todo vive en este navegador. Haz una copia de vez en cuando; si borras los datos del sitio, se pierden.</p>
+    <div class="row">
+      <button class="btn" id="exportData">Descargar copia (.json)</button>
+      <label class="btn" style="margin:0">Importar copia<input type="file" id="importData" accept="application/json" hidden></label>
+      <button class="btn danger" id="wipe">Borrar todo</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<dialog id="dlg">
+  <form id="dlgForm">
+    <h2 id="dlgTitle">Entrada</h2>
+    <div class="field"><label for="eDate">Fecha</label><input type="date" id="eDate" required></div>
+    <div class="field"><label for="eTitle">Título</label><input type="text" id="eTitle" required maxlength="120"></div>
+    <div class="field"><label for="eSummary">Resumen</label><textarea id="eSummary" rows="3"></textarea></div>
+    <div class="field"><label for="eDetails">Detalles (uno por línea)</label><textarea id="eDetails" rows="4"></textarea></div>
+    <div class="field"><label for="eOutcome">Resultado</label><input type="text" id="eOutcome"></div>
+    <div class="field"><label for="eTags">Etiquetas (separadas por comas)</label><input type="text" id="eTags"></div>
+    <menu>
+      <button type="button" class="btn" id="dlgCancel">Cancelar</button>
+      <button type="submit" class="btn primary">Guardar entrada</button>
+    </menu>
+  </form>
+</dialog>
+<div id="toast" hidden role="status"></div>
+
+<script>
+/* ============ utilidades ============ */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const localDay = d => { const x = new Date(d); return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`; };
+const store = {
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { toast('No se pudo guardar en este navegador.'); } }
+};
+let toastT;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3500);
+}
+function download(name, text, type = 'text/plain') {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: type + ';charset=utf-8' }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ============ estado ============ */
+let entries = store.get('bitacora.entries', []);
+let tests = store.get('bitacora.tests', []);
+let settings = Object.assign({ apiKey: '', model: 'claude-sonnet-5-6', lang: 'es-ES', speak: false }, store.get('bitacora.settings', {}));
+const saveEntries = () => store.set('bitacora.entries', entries);
+const saveSettings = () => store.set('bitacora.settings', settings);
+const getEntry = id => entries.find(e => e.id === id);
+
+/* ============ pestañas ============ */
+function showTab(name) {
+  if (!$('#tab-' + name)) name = 'hablar';
+  $$('.tab').forEach(t => t.hidden = t.id !== 'tab-' + name);
+  $$('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
+  if (name === 'diario') renderDiary();
+  if (name === 'informe') updateCounts();
+  if (name === 'test') { updateCounts(); renderHist(); }
+  if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
+}
+$$('nav button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+
+/* ============ llamada a Claude ============ */
+async function ask(system, messages, maxTokens = 2000) {
+  if (!settings.apiKey) throw new Error('Falta la clave API. Añádela en Ajustes.');
+  let r;
+  try {
+    r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': settings.apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({ model: settings.model, max_tokens: maxTokens, system, messages })
+    });
+  } catch { throw new Error('No hay conexión con la API. Revisa tu internet.'); }
+  if (!r.ok) {
+    let m = ''; try { m = (await r.json()).error?.message || ''; } catch {}
+    throw new Error(r.status === 401 ? 'La clave API no es válida. Revísala en Ajustes.' : (m || 'Error ' + r.status));
+  }
+  const d = await r.json();
+  return d.content.filter(b => b.type === 'text').map(b => b.text).join('');
+}
+function parseJSON(t) {
+  t = t.replace(/```json|```/g, '').trim();
+  const starts = [t.indexOf('{'), t.indexOf('[')].filter(i => i >= 0);
+  const a = Math.min(...starts), b = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']'));
+  return JSON.parse(t.slice(a, b + 1));
+}
+
+/* ============ dictado por voz ============ */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, recBtn = null;
+function stopDictation() {
+  if (rec) { const r = rec; rec = null; r.onend = null; try { r.stop(); } catch {} }
+  if (recBtn) { recBtn.classList.remove('live'); recBtn.setAttribute('aria-pressed', 'false'); recBtn = null; }
+}
+function toggleDictation(btn, ta) {
+  if (!SR) return toast('Tu navegador no admite dictado. Prueba con Chrome, Edge o Safari.');
+  const same = recBtn === btn;
+  stopDictation(); if (same) return;
+  rec = new SR(); rec.lang = settings.lang; rec.continuous = true; rec.interimResults = true;
+  const base = ta.value ? ta.value.replace(/\s*$/, ' ') : '';
+  let finals = '';
+  rec.onresult = e => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) finals += t; else interim += t;
+    }
+    ta.value = base + finals + interim;
+    ta.dispatchEvent(new Event('input'));
+  };
+  rec.onerror = e => {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Permite el acceso al micrófono para dictar.');
+    stopDictation();
+  };
+  rec.onend = () => stopDictation();
+  try { rec.start(); } catch { return stopDictation(); }
+  recBtn = btn; btn.classList.add('live'); btn.setAttribute('aria-pressed', 'true');
+}
+
+/* ============ Hablar ============ */
+let chat = [], lastEntryId = null;
+const msgEl = $('#msg');
+const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+function updateHint() {
+  $('#hint').textContent = settings.apiKey
+    ? 'Intro envía el mensaje; Mayús + Intro añade una línea. Todo queda guardado en tu diario.'
+    : 'Sin clave API guardo tus notas tal cual. Añade tu clave en Ajustes para que las ordene y te haga preguntas.';
+}
+msgEl.addEventListener('input', () => { msgEl.style.height = 'auto'; msgEl.style.height = Math.min(msgEl.scrollHeight, 200) + 'px'; });
+msgEl.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches) { e.preventDefault(); send(); }
+});
+$('#mic').addEventListener('click', () => toggleDictation($('#mic'), msgEl));
+$('#send').addEventListener('click', send);
+
+function addBubble(role, text, entry, pending) {
+  $('#empty').hidden = true;
+  const el = document.createElement('div');
+  el.className = 'msg ' + role + (pending ? ' pending' : '');
+  el.innerHTML = '<div class="txt"></div>';
+  $('.txt', el).textContent = text;
+  if (entry) attachChip(el, entry);
+  $('#chat').appendChild(el);
+  el.scrollIntoView({ block: 'end', behavior: 'smooth' });
+  return el;
+}
+function attachChip(el, entry) {
+  $('.chip', el)?.remove();
+  const c = document.createElement('span');
+  c.className = 'chip';
+  c.innerHTML = 'Guardado en el diario: <strong>' + esc(entry.title) + '</strong> · <button type="button" data-goto="diario">Verlo</button>';
+  el.appendChild(c);
+}
+$('#chat').addEventListener('click', e => { if (e.target.dataset.goto) showTab(e.target.dataset.goto); });
+
+function cleanEntry(en) {
+  return {
+    title: String(en.title || 'Sin título').slice(0, 90),
+    summary: String(en.summary || ''),
+    details: Array.isArray(en.details) ? en.details.map(String).filter(Boolean) : [],
+    tags: Array.isArray(en.tags) ? en.tags.map(t => String(t).toLowerCase().trim()).filter(Boolean).slice(0, 5) : [],
+    outcome: String(en.outcome || '')
+  };
+}
+function saveEntry(data) {
+  const e = Object.assign({ id: uid(), createdAt: new Date().toISOString(), raw: '', title: 'Sin título', summary: '', details: [], tags: [], outcome: '' }, data);
+  entries.push(e); saveEntries(); return e;
+}
+function chatSystem() {
+  const last = lastEntryId && getEntry(lastEntryId);
+  return `Eres Bitácora, un asistente que ayuda a una persona a documentar su trabajo de forma casual. Hoy es ${new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}.
+La persona te cuenta con naturalidad lo que ha hecho (a veces dictado por voz, con errores de transcripción). En cada mensaje:
+1) Convierte lo que cuenta en una entrada de diario clara y fiel. No inventes nada: ni cifras, ni resultados, ni herramientas que no haya mencionado.
+2) Responde en español, de forma breve y cercana. Haz como máximo UNA pregunta de seguimiento útil si falta algo importante (resultado, motivo, número, siguiente paso). No hagas preguntas si ya hay suficiente información.
+3) Si el mensaje solo responde a tu pregunta anterior o amplía la última entrada, devuelve la entrada completa ya actualizada y pon "update": true. Si trata de otra tarea, es una entrada nueva y "update": false.
+4) Si el mensaje no describe trabajo (un saludo, una pregunta suelta), "entry" es null.
+${last ? 'Última entrada de esta conversación: ' + JSON.stringify({ title: last.title, summary: last.summary, details: last.details, tags: last.tags, outcome: last.outcome }) : ''}
+Responde SOLO con JSON válido, sin texto adicional ni bloques de código:
+{"reply": string, "entry": null | {"title": string (máx. 70 caracteres), "summary": string (1 a 3 frases), "details": string[] (puntos concretos), "tags": string[] (1 a 4 etiquetas en minúscula), "outcome": string (resultado o estado; puede estar vacío)}, "update": boolean}`;
+}
+async function send() {
+  const text = msgEl.value.trim(); if (!text) return;
+  stopDictation(); msgEl.value = ''; msgEl.style.height = 'auto';
+  addBubble('user', text);
+  if (!settings.apiKey) {
+    const e = saveEntry({ raw: text, title: text.slice(0, 70), summary: text });
+    lastEntryId = e.id;
+    addBubble('bot', 'Guardado tal cual en el diario. Añade tu clave API en Ajustes y la próxima vez lo ordeno por ti.', e);
+    return;
+  }
+  chat.push({ role: 'user', content: text });
+  const el = addBubble('bot', 'Anotando…', null, true);
+  $('#send').disabled = true;
+  try {
+    let h = chat.slice(-12); while (h.length && h[0].role !== 'user') h.shift();
+    const out = await ask(chatSystem(), h, 1500);
+    let data; try { data = parseJSON(out); } catch { data = { reply: out, entry: null }; }
+    chat.push({ role: 'assistant', content: out });
+    let saved = null;
+    if (data.entry) {
+      const clean = cleanEntry(data.entry), prev = lastEntryId && getEntry(lastEntryId);
+      if (data.update && prev) { Object.assign(prev, clean); prev.raw += '\n\n' + text; prev.updatedAt = new Date().toISOString(); saveEntries(); saved = prev; }
+      else { saved = saveEntry({ ...clean, raw: text }); lastEntryId = saved.id; }
+    }
+    el.classList.remove('pending');
+    $('.txt', el).textContent = data.reply || 'Hecho.';
+    if (saved) attachChip(el, saved);
+    if (settings.speak && 'speechSynthesis' in window && data.reply) {
+      const u = new SpeechSynthesisUtterance(data.reply); u.lang = settings.lang; speechSynthesis.cancel(); speechSynthesis.speak(u);
+    }
+  } catch (err) {
+    chat.pop();
+    const e = saveEntry({ raw: text, title: text.slice(0, 70), summary: text });
+    lastEntryId = e.id;
+    el.classList.remove('pending');
+    $('.txt', el).textContent = err.message + ' He guardado tu nota sin ordenar para no perderla.';
+    attachChip(el, e);
+  } finally { $('#send').disabled = false; el.scrollIntoView({ block: 'end' }); }
+}
+
+/* ============ Diario ============ */
+let activeTag = null;
+function renderDiary() {
+  const q = $('#search').value.trim().toLowerCase();
+  const all = [...entries].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const counts = {}; all.forEach(e => e.tags.forEach(t => counts[t] = (counts[t] || 0) + 1));
+  if (activeTag && !counts[activeTag]) activeTag = null;
+  $('#tagList').innerHTML = Object.keys(counts).sort((a, b) => counts[b] - counts[a]).map(t =>
+    `<button class="tag" data-tag="${esc(t)}" aria-pressed="${t === activeTag}">${esc(t)} (${counts[t]})</button>`).join('');
+  const list = all.filter(e => (!activeTag || e.tags.includes(activeTag)) &&
+    (!q || [e.title, e.summary, e.outcome, e.raw, e.details.join(' '), e.tags.join(' ')].join(' ').toLowerCase().includes(q)));
+  $('#diaryCount').textContent = all.length ? `${all.length} ${all.length === 1 ? 'entrada' : 'entradas'}` + (list.length !== all.length ? ` · ${list.length} coinciden` : '') : '';
+  if (!all.length) { $('#diary').innerHTML = '<div class="empty"><h2>Aún no hay nada</h2><p>Ve a «Hablar» y cuenta lo que has hecho hoy, o añade una entrada a mano.</p></div>'; return; }
+  if (!list.length) { $('#diary').innerHTML = '<p class="muted">Ninguna entrada coincide con tu búsqueda.</p>'; return; }
+  const groups = {}; list.forEach(e => (groups[localDay(e.createdAt)] ||= []).push(e));
+  $('#diary').innerHTML = Object.keys(groups).sort().reverse().map(day => {
+    const d = new Date(day + 'T12:00:00');
+    return `<div class="dayblock"><div class="day"><strong>${d.getDate()}</strong><span>${d.toLocaleDateString('es-ES', { month: 'short', year: 'numeric' })}</span><span>${d.toLocaleDateString('es-ES', { weekday: 'long' })}</span></div><div>` +
+      groups[day].map(e => `<article class="entry" data-id="${e.id}">
+        <h3>${esc(e.title)}</h3>
+        ${e.summary ? `<p>${esc(e.summary)}</p>` : ''}
+        ${e.details.length ? `<ul>${e.details.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+        ${e.outcome ? `<div class="outcome">${esc(e.outcome)}</div>` : ''}
+        <div class="meta">${e.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}
+          <span class="acts"><button class="btn small" data-act="edit">Editar</button><button class="btn small danger" data-act="del">Borrar</button></span></div>
+        ${e.raw && e.raw !== e.summary ? `<details><summary>Lo que dijiste</summary><pre>${esc(e.raw)}</pre></details>` : ''}
+      </article>`).join('') + '</div></div>';
+  }).join('');
+}
+$('#search').addEventListener('input', renderDiary);
+$('#tagList').addEventListener('click', e => { const t = e.target.dataset.tag; if (!t) return; activeTag = activeTag === t ? null : t; renderDiary(); });
+$('#diary').addEventListener('click', e => {
+  const act = e.target.dataset.act; if (!act) return;
+  const id = e.target.closest('.entry').dataset.id;
+  if (act === 'edit') openDlg(id);
+  if (act === 'del' && confirm('¿Borrar esta entrada? No se puede deshacer.')) {
+    entries = entries.filter(x => x.id !== id); if (lastEntryId === id) lastEntryId = null;
+    saveEntries(); renderDiary(); toast('Entrada borrada');
+  }
+});
+let editingId = null;
+function openDlg(id) {
+  editingId = id || null; const e = id ? getEntry(id) : null;
+  $('#dlgTitle').textContent = e ? 'Editar entrada' : 'Nueva entrada';
+  $('#eDate').value = localDay(e ? e.createdAt : new Date());
+  $('#eTitle').value = e?.title || ''; $('#eSummary').value = e?.summary || '';
+  $('#eDetails').value = (e?.details || []).join('\n'); $('#eOutcome').value = e?.outcome || '';
+  $('#eTags').value = (e?.tags || []).join(', ');
+  $('#dlg').showModal();
+}
+$('#newEntry').addEventListener('click', () => openDlg());
+$('#dlgCancel').addEventListener('click', () => $('#dlg').close());
+$('#dlgForm').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const data = {
+    title: $('#eTitle').value.trim(), summary: $('#eSummary').value.trim(),
+    details: $('#eDetails').value.split('\n').map(s => s.trim()).filter(Boolean),
+    outcome: $('#eOutcome').value.trim(),
+    tags: $('#eTags').value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean)
+  };
+  const date = $('#eDate').value;
+  if (editingId) {
+    const e = getEntry(editingId); Object.assign(e, data); e.updatedAt = new Date().toISOString();
+    if (localDay(e.createdAt) !== date) e.createdAt = new Date(date + 'T12:00:00').toISOString();
+  } else { saveEntry({ ...data, createdAt: new Date(date + 'T12:00:00').toISOString() }); return finishDlg(); }
+  finishDlg();
+});
+function finishDlg() { saveEntries(); $('#dlg').close(); renderDiary(); toast('Entrada guardada'); }
+
+/* ============ selector de periodo (Informe y Test) ============ */
+function rangeHTML(p) {
+  return `<select id="${p}RangeSel"><option value="all">Todo el diario</option><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option><option value="month">Este mes</option><option value="custom">Fechas concretas</option></select>
+  <div class="row" id="${p}Custom" hidden style="margin-top:8px"><input type="date" id="${p}From" aria-label="Desde" style="width:auto"><input type="date" id="${p}To" aria-label="Hasta" style="width:auto"></div>`;
+}
+['r', 't'].forEach(p => {
+  $('#' + p + 'Range').innerHTML = rangeHTML(p);
+  $('#' + p + 'RangeSel').addEventListener('change', () => { $('#' + p + 'Custom').hidden = $('#' + p + 'RangeSel').value !== 'custom'; updateCounts(); });
+  $('#' + p + 'From').addEventListener('change', updateCounts); $('#' + p + 'To').addEventListener('change', updateCounts);
+});
+function rangeEntries(p) {
+  const v = $('#' + p + 'RangeSel').value, now = new Date();
+  const ago = n => localDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - n));
+  let from = '0000', to = '9999';
+  if (v === '7') from = ago(6); else if (v === '30') from = ago(29);
+  else if (v === 'month') from = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-01`;
+  else if (v === 'custom') { from = $('#' + p + 'From').value || '0000'; to = $('#' + p + 'To').value || '9999'; }
+  const label = v === 'all' ? 'todo el diario' : v === 'custom' ? `del ${from} al ${to}` : $('#' + p + 'RangeSel').selectedOptions[0].text.toLowerCase();
+  return { list: entries.filter(e => { const d = localDay(e.createdAt); return d >= from && d <= to; }).sort((a, b) => a.createdAt.localeCompare(b.createdAt)), label };
+}
+function updateCounts() {
+  ['r', 't'].forEach(p => { const n = rangeEntries(p).list.length; $('#' + p + 'Count').textContent = `${n} ${n === 1 ? 'entrada' : 'entradas'} en este periodo`; });
+}
+const forAI = list => JSON.stringify(list.map(e => ({
+  fecha: localDay(e.createdAt), titulo: e.title, resumen: e.summary, detalles: e.details,
+  resultado: e.outcome, etiquetas: e.tags, nota_original: (e.raw || '').slice(0, 600)
+})));
+
+/* ============ Markdown mínimo ============ */
+function md(src) {
+  const inline = s => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*(?!\s)(.+?)\*/g, '$1<em>$2</em>').replace(/`(.+?)`/g, '<code>$1</code>');
+  let html = '', list = null, para = [];
+  const fp = () => { if (para.length) { html += '<p>' + inline(para.join(' ')) + '</p>'; para = []; } };
+  const fl = () => { if (list) { html += `</${list}>`; list = null; } };
+  for (const l of esc(src).split('\n')) {
+    let m;
+    if (!l.trim()) { fp(); fl(); continue; }
+    if ((m = l.match(/^(#{1,4})\s+(.*)/))) { fp(); fl(); const n = m[1].length + 1; html += `<h${n}>${inline(m[2])}</h${n}>`; continue; }
+    if (/^\s*[-*]\s+/.test(l)) { fp(); if (list !== 'ul') { fl(); html += '<ul>'; list = 'ul'; } html += '<li>' + inline(l.replace(/^\s*[-*]\s+/, '')) + '</li>'; continue; }
+    if (/^\s*\d+[.)]\s+/.test(l)) { fp(); if (list !== 'ol') { fl(); html += '<ol>'; list = 'ol'; } html += '<li>' + inline(l.replace(/^\s*\d+[.)]\s+/, '')) + '</li>'; continue; }
+    if (/^-{3,}$/.test(l.trim())) { fp(); fl(); html += '<hr>'; continue; }
+    fl(); para.push(l.trim());
+  }
+  fp(); fl(); return html;
+}
+
+/* ============ Informe ============ */
+let reportMd = '';
+function offlineReport(list, label) {
+  let out = `# Informe de trabajo\n\nPeriodo: ${label}\n\n`;
+  const days = {}; list.forEach(e => (days[localDay(e.createdAt)] ||= []).push(e));
+  Object.keys(days).sort().forEach(d => {
+    out += `## ${new Date(d + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}\n\n`;
+    days[d].forEach(e => {
+      out += `### ${e.title}\n\n${e.summary}\n\n`;
+      e.details.forEach(x => out += `- ${x}\n`); if (e.details.length) out += '\n';
+      if (e.outcome) out += `**Resultado:** ${e.outcome}\n\n`;
+    });
+  });
+  return out;
+}
+$('#genReport').addEventListener('click', async () => {
+  const { list, label } = rangeEntries('r');
+  if (!list.length) return toast('No hay entradas en ese periodo.');
+  const btn = $('#genReport'); btn.disabled = true; btn.textContent = 'Redactando…';
+  try {
+    if (!settings.apiKey) { reportMd = offlineReport(list, label); toast('Informe sin IA: añade tu clave API para que lo redacte.'); }
+    else {
+      reportMd = await ask(
+        `Eres un redactor profesional. Con las entradas de un diario de trabajo, escribe un informe en español en Markdown (usa # para el título, ## y ### para secciones, listas con guiones y **negrita** para lo clave). Usa SOLO la información de las entradas: no inventes datos, cifras, nombres ni resultados, y si algo no está claro no lo afirmes. Destinatario: ${$('#rAud').value}. Formato: ${$('#rFmt').value}. Periodo: ${label}. Responde únicamente con el informe.`,
+        [{ role: 'user', content: forAI(list) }], 3500);
+    }
+    $('#reportDoc').innerHTML = md(reportMd); $('#reportOut').hidden = false;
+    $('#reportOut').scrollIntoView({ behavior: 'smooth' });
+  } catch (e) { toast(e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Generar informe'; }
+});
+$('#copyReport').addEventListener('click', () => navigator.clipboard.writeText(reportMd).then(() => toast('Informe copiado'), () => toast('No se pudo copiar.')));
+$('#dlReport').addEventListener('click', () => download('informe-' + localDay(new Date()) + '.md', reportMd, 'text/markdown'));
+$('#printReport').addEventListener('click', () => window.print());
+
+/* ============ Test ============ */
+let quiz = [];
+$('#genTest').addEventListener('click', async () => {
+  const { list } = rangeEntries('t');
+  if (!list.length) return toast('No hay entradas en ese periodo.');
+  if (!settings.apiKey) return toast('Para crear tests necesitas tu clave API en Ajustes.');
+  const n = +$('#tN').value, type = $('#tType').value;
+  const tdesc = type === 'mc' ? 'solo "mc" (opción múltiple)' : type === 'open' ? 'solo "open" (respuesta abierta)' : 'mitad "mc" y mitad "open"';
+  const btn = $('#genTest'); btn.disabled = true; btn.textContent = 'Preparando…';
+  try {
+    const out = await ask(
+      `Eres un examinador. A partir de las entradas de un diario de trabajo, crea un test de ${n} preguntas en español para que la persona repase o demuestre lo que hizo. Tipos: ${tdesc}. Basa cada pregunta SOLO en las entradas: qué hizo, por qué, decisiones, resultados, herramientas, cifras, problemas y próximos pasos. No preguntes por datos que no aparezcan. Para "mc" da 4 opciones plausibles con una sola correcta y varía su posición. Para "open" escribe en "reference" los puntos que debe incluir una buena respuesta. Responde SOLO con un array JSON: [{"type":"mc"|"open","q":string,"options":string[] (solo mc),"answer":number (índice de la correcta, solo mc),"reference":string,"explanation":string,"source":string (título de la entrada)}]`,
+      [{ role: 'user', content: forAI(list) }], 4000);
+    quiz = parseJSON(out).filter(q => q && q.q && (q.type === 'open' || (Array.isArray(q.options) && q.options.length >= 2)));
+    if (!quiz.length) throw new Error('No pude crear preguntas. Inténtalo de nuevo.');
+    renderQuiz();
+  } catch (e) { toast(e instanceof SyntaxError ? 'La respuesta no tuvo el formato esperado. Inténtalo de nuevo.' : e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Crear test'; }
+});
+function renderQuiz() {
+  $('#quiz').innerHTML = quiz.map((q, i) => `<div class="q" id="q${i}"><h3>${i + 1}. ${esc(q.q)}</h3>${q.source ? `<div class="src">Sobre: ${esc(q.source)}</div>` : ''}` +
+    (q.type === 'open'
+      ? `<textarea rows="3" id="a${i}" placeholder="Tu respuesta"></textarea><button type="button" class="btn small no-print" data-mic="a${i}" style="margin-top:6px">Dictar respuesta</button>`
+      : q.options.map((o, j) => `<label class="opt"><input type="radio" name="q${i}" value="${j}"><span>${esc(o)}</span></label>`).join('')) +
+    '<div class="fb" hidden></div></div>').join('') +
+    '<div class="row"><button class="btn primary" id="gradeTest">Corregir</button><button class="btn" id="resetTest">Descartar</button></div><div id="result"></div>';
+  $('#quiz').scrollIntoView({ behavior: 'smooth' });
+}
+$('#quiz').addEventListener('click', async e => {
+  const mic = e.target.dataset.mic;
+  if (mic) return toggleDictation(e.target, $('#' + mic));
+  if (e.target.id === 'resetTest') { quiz = []; $('#quiz').innerHTML = ''; }
+  if (e.target.id === 'gradeTest') gradeQuiz(e.target);
+});
+async function gradeQuiz(btn) {
+  stopDictation(); btn.disabled = true; btn.textContent = 'Corrigiendo…';
+  const scores = new Array(quiz.length).fill(0), notes = new Array(quiz.length).fill('');
+  const opens = [];
+  quiz.forEach((q, i) => {
+    if (q.type === 'open') { const a = $('#a' + i).value.trim(); if (a) opens.push({ i, q: q.q, referencia: q.reference, respuesta: a }); else notes[i] = 'Sin respuesta.'; }
+    else {
+      const c = $(`input[name="q${i}"]:checked`); const given = c ? +c.value : -1;
+      scores[i] = given === q.answer ? 1 : 0; q._given = given;
+    }
+  });
+  if (opens.length) {
+    try {
+      const out = await ask('Corriges respuestas abiertas de un test sobre el trabajo de una persona. Compara cada respuesta con la referencia y puntúa 0, 0.5 o 1 (1 si cubre lo esencial, 0.5 si es parcial). Escribe un comentario de una frase en español, constructivo. Responde SOLO con un array JSON: [{"i":number,"score":number,"feedback":string}]',
+        [{ role: 'user', content: JSON.stringify(opens) }], 1500);
+      parseJSON(out).forEach(g => { if (scores[g.i] !== undefined) { scores[g.i] = Math.max(0, Math.min(1, +g.score || 0)); notes[g.i] = g.feedback || ''; } });
+    } catch (err) { toast('No se pudieron corregir las abiertas: ' + err.message); btn.disabled = false; btn.textContent = 'Corregir'; return; }
+  }
+  quiz.forEach((q, i) => {
+    const box = $('#q' + i), fb = $('.fb', box); box.classList.remove('right', 'wrong', 'half');
+    box.classList.add(scores[i] === 1 ? 'right' : scores[i] > 0 ? 'half' : 'wrong');
+    if (q.type !== 'open') $$('.opt', box).forEach((o, j) => { o.classList.toggle('is-right', j === q.answer); o.classList.toggle('is-wrong', j === q._given && j !== q.answer); });
+    fb.hidden = false;
+    fb.innerHTML = (q.type === 'open' ? (notes[i] ? esc(notes[i]) + '<br>' : '') + '<strong>Debería incluir:</strong> ' + esc(q.reference || '') : (scores[i] ? 'Correcto. ' : 'La correcta era: <strong>' + esc(q.options[q.answer]) + '</strong>. ') + esc(q.explanation || ''));
+    $$('input,textarea', box).forEach(x => x.disabled = true);
+  });
+  const total = scores.reduce((a, b) => a + b, 0), pct = Math.round(total / quiz.length * 100);
+  tests.push({ date: new Date().toISOString(), score: total, n: quiz.length, pct }); store.set('bitacora.tests', tests);
+  $('#result').innerHTML = `<div class="score"><strong>${pct}%</strong><span class="muted">${total} de ${quiz.length} puntos</span></div>`;
+  btn.hidden = true; renderHist();
+}
+function renderHist() {
+  $('#testHist').innerHTML = tests.length ? '<h3>Tus intentos</h3><ul>' + [...tests].reverse().slice(0, 10).map(t =>
+    `<li>${new Date(t.date).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}: <strong>${t.pct}%</strong> (${t.score} de ${t.n})</li>`).join('') + '</ul>' : '';
+}
+
+/* ============ Ajustes ============ */
+function loadSettings() {
+  $('#apiKey').value = settings.apiKey; $('#model').value = settings.model; $('#lang').value = settings.lang; $('#speak').checked = settings.speak; updateHint();
+}
+$('#apiKey').addEventListener('input', e => { settings.apiKey = e.target.value.trim(); saveSettings(); updateHint(); });
+$('#model').addEventListener('input', e => { settings.model = e.target.value.trim() || 'claude-sonnet-5-6'; saveSettings(); });
+$('#lang').addEventListener('change', e => { settings.lang = e.target.value; saveSettings(); });
+$('#speak').addEventListener('change', e => { settings.speak = e.target.checked; saveSettings(); });
+$('#exportData').addEventListener('click', () => download('bitacora-copia-' + localDay(new Date()) + '.json', JSON.stringify({ version: 1, entries, tests }, null, 2), 'application/json'));
+$('#importData').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text()); const ids = new Set(entries.map(x => x.id)); let n = 0;
+    (d.entries || []).forEach(x => { if (x && x.id && !ids.has(x.id)) { entries.push(cleanImported(x)); n++; } });
+    (d.tests || []).forEach(t => tests.push(t));
+    saveEntries(); store.set('bitacora.tests', tests); toast(`Importadas ${n} entradas nuevas.`);
+  } catch { toast('Ese archivo no parece una copia de Bitácora.'); }
+  e.target.value = '';
+});
+const cleanImported = x => ({ id: x.id, createdAt: x.createdAt || new Date().toISOString(), raw: x.raw || '', ...cleanEntry(x) });
+$('#wipe').addEventListener('click', () => {
+  if (!confirm('Esto borra todas tus entradas y resultados de este navegador. ¿Seguro?')) return;
+  entries = []; tests = []; saveEntries(); store.set('bitacora.tests', []); lastEntryId = null; toast('Todo borrado');
+});
+
+/* ============ arranque ============ */
+loadSettings(); updateCounts(); showTab(location.hash.slice(1) || 'hablar');
+</script>
+</body>
+</html>
